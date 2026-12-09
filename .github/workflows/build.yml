@@ -1,0 +1,46 @@
+name: Build VEXON MUSIC APK
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project if needed
+        run: |
+          if [ -f vexon-music-project.zip ] && [ ! -f settings.gradle.kts ]; then
+            unzip -o vexon-music-project.zip
+          fi
+          if [ -f toto-music-project.zip ] && [ ! -f settings.gradle.kts ]; then
+            unzip -o toto-music-project.zip
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK packages
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APK
+        run: gradle assembleDebug --stacktrace
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk VexonMusic.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VexonMusic-debug-apk
+          path: VexonMusic.apk
+      - name: Publish to Releases
+        if: github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.2.0
+          name: VEXON MUSIC v2.2.0
+          files: VexonMusic.apk
