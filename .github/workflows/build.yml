@@ -2,6 +2,10 @@ name: Build VEXON MUSIC APK
 on:
   push:
     branches: [ main, master ]
+    paths-ignore:
+      - 'README.md'
+      - 'website/**'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
   contents: write
